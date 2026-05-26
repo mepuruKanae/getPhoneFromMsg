@@ -2,7 +2,7 @@
 	"manifest_version": 3,
 	"name": "FB专页后台获取电话",
 	"description": "在Facebook专页后台获取线索发送的电话",
-	"version": "1.4",
+	"version": "1.7",
 	"permissions": [
 		"contextMenus",
 		"scripting",
