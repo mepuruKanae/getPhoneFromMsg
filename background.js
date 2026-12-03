@@ -54,12 +54,12 @@ async function runExtraction() {
 	}
 
 	async function getPhoneNumber(onClickEl, seekContainerEl) {
-		console.log(onClickEl)
-		console.log(seekContainerEl)
+		console.log('目录元素, 包含目标用户元素', onClickEl)
+		console.log('左侧用户/目录容器元素, 只负责滚动加载', seekContainerEl)
 		let result = []
-		let crrentEle = onClickEl
-		let nextEle = crrentEle.nextElementSibling;
+		
 		addOverlay(); // 添加遮罩层
+
 		console.log('开始提取手机号');
 		chrome.runtime.sendMessage({
 			type: 'extractedData',
@@ -68,6 +68,10 @@ async function runExtraction() {
 		});
 		let profileLink = ''
 		let profileLinkEl
+
+		let crrentEle = onClickEl
+		let nextEle = crrentEle.nextElementSibling;
+		//从目录下面的第一个用户开始, 往下遍历, 直到遇到不是用户的元素, 结束
 		while (true) {
 			let ele = nextEle
 			let className
@@ -80,8 +84,13 @@ async function runExtraction() {
 				showAnimatedPopup('找不到下一个元素，显示目前提取的号码')
 			}
 
+			// 识别用户元素的关键标记
+			console.log('当前元素', crrentEle, className)
 			if (className === 'user_item_container') {
+				//已读用户名字元素
 				let nameEl = ele.querySelector('.x1vvvo52.x1fvot60.xxio538.xbsr9hj.xuxw1ft.x6ikm8r.x10wlt62.xlyipyv.x1mzt3pk.x1vvkbs.x13faqbe.x1fcty0u.xeuugli.x12nagc') || ele.querySelector('.folder_name_container');
+				//未读用户
+				if (!nameEl) nameEl = ele.querySelector('.x1vvvo52.x1fvot60.xxio538.xbsr9hj.xuxw1ft.x6ikm8r.x10wlt62.xlyipyv.x1mzt3pk.x1vvkbs.x13faqbe.x117nqv4.xeuugli.x12nagc')
 				if (!nameEl) continue;
 
 
@@ -146,13 +155,11 @@ async function runExtraction() {
 				}
 
 				// 获取来人贴文链接
-				let postLinkEle = msgArea.querySelector('a.x1i10hfl.x1qjc9v5.xjbqb8w.xjqpnuy.xc5r6h4.xqeqjp1.x1phubyo.x13fuv20.x18b5jzi.x1q0q8m5.x1t7ytsu.x972fbf.x10w94by.x1qhh985.x14e42zd.x9f619.x1ypdohk.xdl72j9.xdt5ytf.x2lah0s.x3ct3a4.xdj266r.x14z9mp.xat24cr.x1lziwak.x2lwn1j.xeuugli.xexx8yu.xyri2b.x18d9i69.x1c1uobl.x1n2onr6.xggy1nq.x1ja2u2z.x1t137rt.xt0psk2.x1hl2dhg.xt0b8zv.x1vvvo52.x1fvot60.xxio538.x1qsmy5i.xq9mrsl.x1yc453h.x1h4wwuj.x1fcty0u')
+				let postLinkEle = msgArea.querySelectorAll('a.x1i10hfl.x1qjc9v5.xjbqb8w.xjqpnuy.xc5r6h4.xqeqjp1.x1phubyo.x13fuv20.x18b5jzi.x1q0q8m5.x1t7ytsu.x972fbf.x10w94by.x1qhh985.x14e42zd.x9f619.x1ypdohk.xdl72j9.xdt5ytf.x2lah0s.x3ct3a4.xdj266r.x14z9mp.xat24cr.x1lziwak.x2lwn1j.xeuugli.xexx8yu.xyri2b.x18d9i69.x1c1uobl.x1n2onr6.xggy1nq.x1ja2u2z.x1t137rt.xt0psk2.x1hl2dhg.xt0b8zv.x1vvvo52.x1fvot60.xxio538.x1qsmy5i.xq9mrsl.x1yc453h.x1h4wwuj.x1fcty0u')
 				let postLink = ''
-				if (postLinkEle) {
-					postLink = postLinkEle.href
+				if (postLinkEle.length != 0) {
+					postLink = postLinkEle[postLinkEle.length - 1].href
 				}
-
-
 				
 				// 获取消息
 				for (let msg of Array.from(msgArea.querySelector(':scope > div > div > div > div > div:nth-of-type(2)').children)) {
@@ -161,9 +168,11 @@ async function runExtraction() {
 						for (let sub of Array.from(msg.children)) {
 							console.log(sub)
 							let span = sub.querySelector('span > span');
+							let span2 = sub.querySelector('a[href="#"].xogfrqt.x1slwz57.x1bvjpef')
+							span = span || span2
 							console.log(span)
 							if (span) {
-								let text = span.textContent.replace(/[\p{P}\p{S}\s\u3000]/gu, '');
+								let text = span.textContent.replace(/[\p{P}\p{S}\s\u3000]/gu, '')
 								console.log(text)
 								if (text.match(/^https/)) continue; // 跳过链接
 								let matches = text.match(/\d{9,}/g) || []
@@ -191,7 +200,8 @@ async function runExtraction() {
 		showAnimatedPopup('整个分类获取完毕，显示目前提取的号码');
 	}
 
-	console.log('开始提取手机号')
+	//程序入口
+	console.log('程序入口')
 	const el = window._lastRightClickedElement;
 	if (!el) {
 		console.log("未检测到右键点击的元素");
@@ -200,19 +210,10 @@ async function runExtraction() {
 		console.log(['检测到右键点击元素', el])
 	}
 
+	//最后一次的数据
 	let lastData = await chrome.storage.local.get({ phoneData: [] })
+	console.log('上次提取的数据')
 	console.log(lastData)
-	// await chrome.storage.local.get('phoneData', async function (r) {
-	// 	console.log(r)
-	// 	lastData = r.phoneData
-	// 	if (lastData) {
-	// 		let r = await showAnimatedPopup('上一次未提取的号码', 'before')
-	// 		if (r == 'ok') { }
-	// 	} else {
-	// 		console.log('不存在上一次的号码记录');
-	// 	}
-	// });
-
 	
 
 	let onClickEl = el.closest('[data-rbd-draggable-context-id]');
@@ -220,7 +221,7 @@ async function runExtraction() {
 		alert("未找到右键元素");
 		return;
 	}
-	console.log(onClickEl)
+
 	let seekContainerEl = onClickEl.parentElement.parentElement
 	getPhoneNumber(onClickEl, seekContainerEl);
 }
