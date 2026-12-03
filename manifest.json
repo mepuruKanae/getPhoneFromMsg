@@ -1,45 +1,8 @@
 {
-<<<<<<< HEAD
-	"manifest_version": 3,
-	"name": "FB专页后台获取电话",
-	"description": "在Facebook专页后台获取线索发送的电话",
-	"version": "1.8",
-	"permissions": [
-		"contextMenus",
-		"scripting",
-		"storage"
-	],
-	"host_permissions": [
-		"https://business.facebook.com/*"
-	],
-	"background": {
-		"service_worker": "background.js"
-	},
-	"content_scripts": [
-		{
-			"matches": [
-				"<all_urls>"
-			],
-			"js": [
-				"content-script.js"
-			],
-			"run_at": "document_start"
-		}
-	],
-	"action": {
-		"default_title": "右键插件"
-	},
-	"icons": {
-		"16": "icons/icon16.png",
-		"48": "icons/icon48.png",
-		"128": "icons/icon128.png"
-	}
-}
-=======
   "manifest_version": 3,
   "name": "FB专页后台获取电话",
   "description": "在Facebook专页后台获取线索发送的电话",
-  "version": "1.7",
+  "version": "1.8",
   "permissions": [
     "contextMenus",
     "scripting",
@@ -71,4 +34,3 @@
     "128": "icons/icon128.png"
   }
 }
->>>>>>> 56d7749c31bada7362723d762239d5202c0b6a6e
