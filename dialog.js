@@ -111,8 +111,7 @@ function showAnimatedPopup(title, mode) {
 		button.onclick = () => {
 			if (mode != 'before') {
 				if (window.confirm("点击确定将会清除记录，确定已经复制好了吗？")) {
-					chrome.storage.local.remove('phoneData', function () {
-						console.log('已清除 phoneData');
+					chrome.storage.session.remove('phoneData', function () {
 					});
 				}
 			}
@@ -137,7 +136,7 @@ function showAnimatedPopup(title, mode) {
 		textarea.style.borderRadius = '6px';
 		textarea.style.boxShadow = '0 2px 10px rgba(0,0,0,0.2)';
 		textarea.style.resize = 'both'; // 可调整大小
-		chrome.storage.local.get('phoneData', (r) => {
+		chrome.storage.session.get('phoneData', (r) => {
 			let result = r.phoneData
 			textarea.value = result.join('\n');
 		})
